@@ -441,5 +441,27 @@
     rz = setTimeout(function () { if (Math.abs(window.innerWidth - lastW) > 40) { lastW = window.innerWidth; renderAll(); } }, 200);
   });
 
+  /* ---------- Enlaces fuera del portafolio: nueva pestaña ---------- */
+
+  function isPortfolioPage(a) {
+    if (a.origin !== location.origin) return false;
+    var p = a.pathname;
+    return p === "/" || p === "/index.html" || p.indexOf("/proyectos/") === 0;
+  }
+
+  function markLink(a) {
+    var href = a.getAttribute("href") || "";
+    if (!href || href.charAt(0) === "#" || /^(mailto|tel):/i.test(href)) return;
+    if (isPortfolioPage(a)) return;
+    a.target = "_blank";
+    a.rel = "noopener";
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll("a[href]"), markLink);
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("a[href]");
+    if (a) markLink(a);
+  }, true);
+
   applyLang(currentLang(), false);
 })();
